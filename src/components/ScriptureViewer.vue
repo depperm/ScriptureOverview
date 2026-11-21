@@ -58,6 +58,9 @@ const hydrateVerse = computed(() => {
     :class="{ 'active-verse': props.active }"></p>
 </template>
 <style lang="scss">
+.footnote {
+  text-decoration: underline;
+}
 .verse-number {
   font-weight: bold;
 }
