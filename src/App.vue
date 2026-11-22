@@ -62,14 +62,21 @@ const orderMap = {
 } satisfies Record<string, BomBook[]>;
 
 onMounted(() => {
-  // Adds the class to the <html> tag
-  document.documentElement.classList.add("dark");
+  loadTheme();
   loadChapter(bomBooks[0]!, 0);
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";
   });
 });
+const loadTheme = () => {
+  // Adds the class to the <html> tag
+  if (utilStore.darkTheme) {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+};
 onUnmounted(() => {
   emitter.off("readVerse", () => {});
 });
@@ -133,10 +140,23 @@ const activeChapter = computed(
 </script>
 
 <template>
+  <el-page-header
+    icon=""
+    class="no-back-header">
+    <template #content>
+      <h1 class="ml-2">Book of Mormon Overview</h1>
+    </template>
+    <template #extra>
+      Theme
+      <el-switch
+        v-model="utilStore.darkTheme"
+        class="mr-4"
+        @change="loadTheme"
+        active-action-icon="Moon"
+        inactive-action-icon="Sunny" />
+    </template>
+  </el-page-header>
   <el-container>
-    <el-header>
-      <h1>Book of Mormon Overview</h1>
-    </el-header>
     <el-tabs
       tab-position="right"
       v-model="primaryActiveTab">
@@ -191,7 +211,9 @@ const activeChapter = computed(
           </el-col>
           <el-col :span="4">
             <br />
-            <div class="sticky-box">
+            <div
+              class="sticky-box"
+              style="height: 500px; overflow-y: auto">
               <el-collapse v-model="settings">
                 <el-collapse-item
                   title="Color Palette"
@@ -213,7 +235,11 @@ const activeChapter = computed(
                     <el-color-picker
                       v-model="
                         utilStore.colorThemes[utilStore.chosenTheme][coloridx]
-                      " />{{ searchStore.input[coloridx] || "-" }}
+                      " />{{
+                      searchStore.input[coloridx]
+                        ? `${searchStore.input[coloridx]} (${searchStore.totalCounts[searchStore.input[coloridx]?.toLowerCase()]})`
+                        : "-"
+                    }}
                   </div>
                   <div> </div>
                 </el-collapse-item>
@@ -381,6 +407,14 @@ const activeChapter = computed(
                 >
                 (probably missed some)</li
               >
+              <li
+                ><a
+                  href="https://scripturecentral.org/knowhy/how-does-the-mosiah-first-translation-sequence-strengthen-faith"
+                  target="_"
+                  >How Does the Mosiah First Translation Sequence Strengthen
+                  Faith</a
+                ></li
+              >
             </ul>
           </li>
         </ul>
@@ -398,6 +432,10 @@ const activeChapter = computed(
 }
 .extra-top {
   top: 10rem !important;
+}
+.no-back-header :deep(.el-page-header__back),
+.no-back-header :deep(.el-divider--vertical) {
+  display: none;
 }
 /* header {
   line-height: 1.5;

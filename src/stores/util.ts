@@ -89,8 +89,9 @@ export const useUtilsStore = defineStore(
     const chosenTheme = ref<keyof typeof colorThemes.value>("random");
     const opacity = ref(false);
     const caseSensitive = ref(false);
+    const darkTheme = ref(true)
 
-    return { selection, colorThemes, chosenTheme, opacity, caseSensitive };
+    return { selection, colorThemes, chosenTheme, opacity, caseSensitive,darkTheme };
   },
   { persist: true },
 );
