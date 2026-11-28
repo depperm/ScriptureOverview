@@ -7,8 +7,8 @@ import type { BomBook, KjvBook, ScriptureData } from "@/interfaces.ts";
 const searchStore = useSearchStore();
 
 interface Props {
-  scriptureBook: 'bookOfMormon'|'kingJamesVersion',
-  book: ScriptureData<BomBook|KjvBook>
+  scriptureBook: "bookOfMormon" | "kingJamesVersion";
+  book: ScriptureData<BomBook | KjvBook>;
 }
 const props = defineProps<Props>();
 
@@ -37,14 +37,14 @@ const searchResults = computed(() => {
       </div>
     </el-col>
     <el-col :span="16">
-      <el-row v-if="areSearchTerms" :gutter="searchStore.graphSpacing">
-        <template
-          v-for="(chapter, idx) in book!
-            .content">
-            <pie-chart
-              :chapter="idx+1"
-              :items="searchResultsForChapter(idx + 1)"
-              :size="searchStore.graphSize"></pie-chart>
+      <el-row
+        v-if="areSearchTerms"
+        :gutter="searchStore.graphSpacing">
+        <template v-for="(_, idx) in book!.content">
+          <pie-chart
+            :chapter="idx + 1"
+            :items="searchResultsForChapter(idx + 1)"
+            :size="searchStore.graphSize"></pie-chart>
         </template>
       </el-row>
       <el-row v-else></el-row>

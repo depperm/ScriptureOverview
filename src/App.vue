@@ -160,9 +160,7 @@ const kjvOrderMap = {
 onMounted(() => {
   loadTheme();
   loadChapter(bomBookNames[0]!, 0);
-  console.log(scriptureStore.scripture);
-
-  console.log(kjvOrderMap.chronological);
+  // console.log(scriptureStore.scripture);
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";

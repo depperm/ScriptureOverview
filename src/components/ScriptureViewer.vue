@@ -40,8 +40,6 @@ const hydrateVerse = computed(() => {
         scriptureStore.scripture[props.book]!.footnotes[props.chapter]![
           props.verse
         ]![i]!.words;
-          console.log(verseText.slice(0, index))
-        console.log()
       verseText=verseText.slice(0, index) +
         verseText
           .slice(index)

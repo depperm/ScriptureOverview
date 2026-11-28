@@ -98,3 +98,4 @@ npm run build
   - [ ] bom witness, intro, random sections
 - BUGS
   - [x] adding footnotes on same word but different word (1 Nephi 1:17 'father')
+  - [x] OT charts not showing/searching

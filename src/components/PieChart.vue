@@ -112,7 +112,7 @@ const slices = computed<PieSlice[]>(() => {
   });
 });
 const isEmpty = computed(
-  () => items.length === 0 || (items && items[0]!.verses?.length === 0),
+  () => items.every((item) => !item.verses?.length)
 );
 const getOpacity = (idx: number) => {
   if (utilStore.opacity) {
