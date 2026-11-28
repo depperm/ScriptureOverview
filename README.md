@@ -97,4 +97,4 @@ npm run build
   - [ ] add topical guide (is copywrite expired)?
   - [ ] bom witness, intro, random sections
 - BUGS
-  - [ ] adding footnotes on same word but different word (1 Nephi 1:14 'father')
+  - [x] adding footnotes on same word but different word (1 Nephi 1:17 'father')

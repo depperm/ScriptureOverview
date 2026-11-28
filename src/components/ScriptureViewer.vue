@@ -40,9 +40,7 @@ const hydrateVerse = computed(() => {
         scriptureStore.scripture[props.book]!.footnotes[props.chapter]![
           props.verse
         ]![i]!.words;
-        if(utilStore.selection.verses[0] ===  18){
           console.log(verseText.slice(0, index))
-        }
         console.log()
       verseText=verseText.slice(0, index) +
         verseText
@@ -51,7 +49,7 @@ const hydrateVerse = computed(() => {
             words,
             `<a class="footnote"><sup>${alphabet[i]}</sup>${words}</a>`,
           );
-      index = verseText.indexOf(words) + words.length + 30;
+      index = verseText.indexOf(words) + words.length;
     }
   }
 

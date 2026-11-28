@@ -127,6 +127,7 @@ const kjvOrderMap = {
 };
 
 /**
+ * D&C is a 'book', and the chapters are out of order, if I want to do chronology I'll have to modify the code to change chapter order
  * normal: [...dcSections],
  * chronological: [
  *   dcSections.slice(1,19),
@@ -161,7 +162,7 @@ onMounted(() => {
   loadChapter(bomBookNames[0]!, 0);
   console.log(scriptureStore.scripture);
 
-  console.log(kjvOrderMap.chronological)
+  console.log(kjvOrderMap.chronological);
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";
@@ -239,9 +240,9 @@ const bomBooks = computed(() => {
 const kjvBooks = computed(() => {
   return kjvOrderMap[scriptOrder.value] as KjvBook[];
 });
-const scriptureBooks = computed(() =>{
-  return [...bomBooks.value, ...kjvBooks.value]
-})
+const scriptureBooks = computed(() => {
+  return [...bomBooks.value, ...kjvBooks.value];
+});
 const activeChapter = computed(
   () => `${utilStore.selection.book}-${utilStore.selection.chapter}`,
 );
@@ -312,7 +313,9 @@ const activeChapter = computed(
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="19" v-loading="searchStore.searching">
+          <el-col
+            :span="19"
+            v-loading="searchStore.searching">
             <book-overview
               v-for="book in bomBooks"
               scriptureBook="bookOfMormon"
@@ -333,19 +336,21 @@ const activeChapter = computed(
                 <el-collapse-item
                   title="Chart Options"
                   name="1">
-                  <el-form-item label="Color Palette" label-position="top">
+                  <el-form-item
+                    label="Color Palette"
+                    label-position="top">
                     <el-select
-                    v-model="utilStore.chosenTheme"
-                    placeholder="Theme"
-                    style="width: 240px">
-                    <el-option
-                      v-for="item in Object.keys(utilStore.colorThemes)"
-                      :key="item"
-                      :label="item"
-                      :value="item" />
-                  </el-select>
+                      v-model="utilStore.chosenTheme"
+                      placeholder="Theme"
+                      style="width: 240px">
+                      <el-option
+                        v-for="item in Object.keys(utilStore.colorThemes)"
+                        :key="item"
+                        :label="item"
+                        :value="item" />
+                    </el-select>
                   </el-form-item>
-                  
+
                   <div
                     v-for="(_, coloridx) in utilStore.colorThemes[
                       utilStore.chosenTheme
@@ -501,73 +506,84 @@ const activeChapter = computed(
       <el-tab-pane
         label="Info"
         name="info">
-        Sources
-        <ul>
-          <li
-            ><a
-              href="https://www.gutenberg.org/ebooks/17"
-              target="_"
-              >Book of Mormon</a
-            >
+        <el-container>
+          <el-header><h2>Sources</h2></el-header>
+          <el-main>
             <ul>
               <li
-                >Referenced
-                <a
-                  href="https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/scriptures/approved-adjustments_eng.pdf"
+                ><a
+                  href="https://www.gutenberg.org/ebooks/17"
                   target="_"
-                  >Summary of Approved Adjustments for the 2013 Edition of the
-                  Scriptures</a
+                  >Book of Mormon</a
                 >
-                (probably missed some)</li
+                <ul>
+                  <li
+                    >Referenced: 
+                    <a
+                      href="https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/scriptures/approved-adjustments_eng.pdf"
+                      target="_"
+                      >Summary of Approved Adjustments for the 2013 Edition of
+                      the Scriptures</a
+                    >
+                    (probably missed some)</li
+                  >
+                  <li
+                    ><a
+                      href="https://scripturecentral.org/knowhy/how-does-the-mosiah-first-translation-sequence-strengthen-faith"
+                      target="_"
+                      >How Does the Mosiah First Translation Sequence Strengthen
+                      Faith</a
+                    ></li
+                  >
+                </ul>
+              </li>
+              <li
+                ><a
+                  href="https://archive.org/details/TheHolyBiblekjv1611Wapocrypha/page/n17/mode/2up"
+                  target="_"
+                  >Bible (KJV)</a
+                >
+                <ul>
+                  <li
+                    >Reference 1: <a
+                      href="https://www.biblegateway.com/learn/bible-101/about-the-bible/when-was-the-bible-written/"
+                      target="_"
+                      >When Was Each Book of the Bible Written?</a
+                    >
+                  </li>
+                  <li
+                    >Reference 2:  <a
+                      href="https://wednesdayintheword.com/oldtestamentchronology/"
+                      target="_"
+                      >Old Testament Books in Chronological Order</a
+                    ></li
+                  >
+                  <li
+                    >Reference 3: <a
+                      href="https://biblestudy.org.nz/chronological-order-of-new-testament/"
+                      target="_"
+                      >Chronological Order of New Testament</a
+                    ></li
+                  >
+                </ul>
+              </li>
+              <li
+                ><a
+                  href=""
+                  target="_"
+                  >Doctrine and Covenants</a
+                ></li
               >
               <li
                 ><a
-                  href="https://scripturecentral.org/knowhy/how-does-the-mosiah-first-translation-sequence-strengthen-faith"
+                  href=""
                   target="_"
-                  >How Does the Mosiah First Translation Sequence Strengthen
-                  Faith</a
+                  >Pearl of Great Price</a
                 ></li
               >
             </ul>
-          </li>
-          <li
-            ><a
-              href="https://archive.org/details/TheHolyBiblekjv1611Wapocrypha/page/n17/mode/2up"
-              target="_"
-              >Bible (KJV)</a
-            >
-            <ul>
-              <li
-                >Reference 1<a
-                  href="https://www.biblegateway.com/learn/bible-101/about-the-bible/when-was-the-bible-written/"
-                  target="_"
-                  >When Was Each Book of the Bible Written?</a
-                >
-              </li>
-              <li
-                >Reference 2<a
-                  href="https://wednesdayintheword.com/oldtestamentchronology/"
-                  target="_"
-                  >Old Testament Books in Chronological Order</a
-                ></li
-              >
-              <li
-                >Reference 3<a
-                  href="https://biblestudy.org.nz/chronological-order-of-new-testament/"
-                  target="_"
-                  >Chronological Order of New Testament</a
-                ></li
-              >
-            </ul>
-          </li>
-          <li
-            ><a
-              href=""
-              target=""
-              >Doctrine and Covenants</a
-            ></li
-          >
-        </ul>
+          </el-main>
+        </el-container>
       </el-tab-pane>
     </el-tabs>
   </el-container>
