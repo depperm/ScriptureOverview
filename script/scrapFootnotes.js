@@ -5,7 +5,7 @@
  *
  */
 
-// TODO this probably needs flusing out
+// TODO this probably needs flushing out
 const scriptMap = {
   "Prov.": "Proverbs",
   "Morm.": "Mormon",

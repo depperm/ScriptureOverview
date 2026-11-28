@@ -1,8 +1,8 @@
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 
-import { bomBooks } from "../constant.ts";
-import type { BomBook } from "@/interfaces.ts";
+import { bomBookNames, kjvBookNames } from "../constant.ts";
+import type { BomBook, KjvBook } from "@/interfaces.ts";
 // import rawBom from "../bom.json" with { type: "json" };
 import { useScriptureStore } from "./scripture.ts";
 import type { IResult, IVerseMatch } from "@/interfaces.ts";
@@ -13,6 +13,7 @@ export const useSearchStore = defineStore(
   () => {
     const utilStore = useUtilsStore();
     const scriptureStore = useScriptureStore();
+    const searching = ref(false);
     // settings
     const graphSize = ref<number>(100);
     const graphSpacing = ref<number>(4);
@@ -29,11 +30,52 @@ export const useSearchStore = defineStore(
 
     const termSearch = (termToFind: string) => {
       const lastIndex = termResults.value.length - 1;
-      for (let book of bomBooks) {
+      for (let book of bomBookNames) {
         const verses: IVerseMatch[] = [];
         let totalCount = 0;
 
-        scriptureStore.bookOfMormon[book].content.forEach(
+        scriptureStore.scripture[book]!.content.forEach(
+          (chapter, chapterNum) => {
+            chapter.forEach((verse, verseNum) => {
+              let sanitizedTerm =
+                termToFind.length === 1
+                  ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+                  : termToFind; // Escape special characters for regex
+              sanitizedTerm = `(\\b[^ ]*${sanitizedTerm}[^ ]*\\b)`; // for getting word it is a part of (test: testament, testified, etc)
+              const matches = verse.match(
+                new RegExp(
+                  sanitizedTerm,
+                  `g${utilStore.caseSensitive ? "" : "i"}`,
+                ),
+              );
+              const count = matches?.length ?? 0;
+
+              if (count > 0) {
+                totalCount += count;
+                const verse: IVerseMatch = {
+                  reference: `${book} ${chapterNum + 1}:${verseNum + 1} (${matches!.join(", ")})`,
+                  occurrences: count,
+                };
+
+                verses.push(verse);
+              }
+            });
+          },
+        );
+        if (totalCount > 0) {
+          termResults.value[lastIndex]!.push({
+            title: termToFind,
+            value: totalCount,
+            verses,
+            book,
+          });
+        }
+      }
+      for (let book of kjvBookNames) {
+        const verses: IVerseMatch[] = [];
+        let totalCount = 0;
+
+        scriptureStore.scripture[book]!.content.forEach(
           (chapter, chapterNum) => {
             chapter.forEach((verse, verseNum) => {
               let sanitizedTerm =
@@ -73,32 +115,55 @@ export const useSearchStore = defineStore(
     };
     const tagSearch = (tagToFind: string) => {
       const lastIndex = tagResults.value.length - 1;
-      for (let book of bomBooks) {
-        scriptureStore.bookOfMormon[book].tags.forEach(
-          (chapter, chapterNum) => {
-            chapter.forEach((verse, verseNum) => {
-              // console.log(`${book} ${chapterNum + 1}:${verseNumber + 1}`);
-              const count = verse.includes(tagToFind) ? 1 : 0;
-              if (count > 0) {
-                // console.log(
-                //   "FOUND",
-                //   `${book} ${chapterNum + 1}:${verseNumber + 1}`,
-                // );
-                tagResults.value[lastIndex]!.push({
-                  title: `[${tagToFind}]`,
-                  verses: [
-                    {
-                      reference: `${book} ${chapterNum + 1}:${verseNum + 1}`,
-                      occurrences: 1,
-                    },
-                  ],
-                  value: count,
-                  book,
-                });
-              }
-            });
-          },
-        );
+      for (let book of bomBookNames) {
+        scriptureStore.scripture[book]!.tags.forEach((chapter, chapterNum) => {
+          chapter.forEach((verse, verseNum) => {
+            // console.log(`${book} ${chapterNum + 1}:${verseNumber + 1}`);
+            const count = verse.includes(tagToFind) ? 1 : 0;
+            if (count > 0) {
+              // console.log(
+              //   "FOUND",
+              //   `${book} ${chapterNum + 1}:${verseNumber + 1}`,
+              // );
+              tagResults.value[lastIndex]!.push({
+                title: `[${tagToFind}]`,
+                verses: [
+                  {
+                    reference: `${book} ${chapterNum + 1}:${verseNum + 1}`,
+                    occurrences: 1,
+                  },
+                ],
+                value: count,
+                book,
+              });
+            }
+          });
+        });
+      }
+      for (let book of kjvBookNames) {
+        scriptureStore.scripture[book]!.tags.forEach((chapter, chapterNum) => {
+          chapter.forEach((verse, verseNum) => {
+            // console.log(`${book} ${chapterNum + 1}:${verseNumber + 1}`);
+            const count = verse.includes(tagToFind) ? 1 : 0;
+            if (count > 0) {
+              // console.log(
+              //   "FOUND",
+              //   `${book} ${chapterNum + 1}:${verseNumber + 1}`,
+              // );
+              tagResults.value[lastIndex]!.push({
+                title: `[${tagToFind}]`,
+                verses: [
+                  {
+                    reference: `${book} ${chapterNum + 1}:${verseNum + 1}`,
+                    occurrences: 1,
+                  },
+                ],
+                value: count,
+                book,
+              });
+            }
+          });
+        });
       }
     };
 
@@ -112,6 +177,7 @@ export const useSearchStore = defineStore(
         tagResults.value = [];
       } else if (newValue.length === oldValue.length + 1) {
         // ADD to search
+        searching.value = true;
         let lastItem = input.value[input.value.length - 1]!;
         if (!utilStore.caseSensitive) {
           lastItem = lastItem.toLowerCase();
@@ -128,6 +194,7 @@ export const useSearchStore = defineStore(
         console.log(tagResults.value);
       } else if (newValue.length > oldValue.length) {
         // PAGE RELOAD WITH MULTIPLE PERSISTED INPUT
+        searching.value = true;
         for (const item of input.value) {
           let normalized = item;
           if (!utilStore.caseSensitive) {
@@ -159,16 +226,17 @@ export const useSearchStore = defineStore(
           termResults.value.splice(index, 1);
         }
       }
+      searching.value = false;
       console.log(termResults.value);
       console.log(tagResults.value);
     });
 
     const searchResults = computed(() => {
-      let result = {} as Record<BomBook, Record<string, IResult>>;
-      for (let book of bomBooks) {
+      let result = {} as Record<BomBook | KjvBook, Record<string, IResult>>;
+      for (let book of bomBookNames) {
         result[book] = {};
         termResults.value.forEach((terms: IResult[], index) => {
-          result[book][termItems.value[index] as string] = //terms
+          result[book]![termItems.value[index] as string] = //terms
             terms.reduce(
               (acc, item) => {
                 if (item.book !== book) return acc;
@@ -187,7 +255,47 @@ export const useSearchStore = defineStore(
             );
         });
         tagResults.value.forEach((tags: IResult[], index) => {
-          result[book][tagItems.value[index] as string] = tags.reduce(
+          result[book]![tagItems.value[index] as string] = tags.reduce(
+            (acc, item) => {
+              if (item.book !== book) return acc;
+
+              acc.value += item.value;
+              acc.verses = acc.verses!.concat(item.verses!);
+
+              return acc;
+            },
+            {
+              title: tagItems.value[index]!,
+              value: 0,
+              verses: [] as IVerseMatch[],
+              book,
+            } as IResult,
+          );
+        });
+      }
+      for (let book of kjvBookNames) {
+        result[book] = {};
+        termResults.value.forEach((terms: IResult[], index) => {
+          result[book]![termItems.value[index] as string] = //terms
+            terms.reduce(
+              (acc, item) => {
+                if (item.book !== book) return acc;
+
+                acc.value += item.value;
+                acc.verses = acc.verses!.concat(item.verses!);
+
+                return acc;
+              },
+              {
+                title: termItems.value[index]!,
+                value: 0,
+                verses: [] as IVerseMatch[],
+                book,
+              } as IResult,
+            );
+        });
+        tagResults.value.forEach((tags: IResult[], index) => {
+          result[book]![tagItems.value[index] as string] = tags.reduce(
             (acc, item) => {
               if (item.book !== book) return acc;
 
@@ -232,6 +340,7 @@ export const useSearchStore = defineStore(
       graphSize,
       graphSpacing,
       totalCounts,
+      searching,
     };
   },
   { persist: true },

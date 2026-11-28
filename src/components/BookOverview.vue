@@ -1,25 +1,14 @@
 <script setup lang="ts">
 import { useSearchStore } from "@/stores/search.ts";
-import { useScriptureStore } from "@/stores/scripture";
 import PieChart from "./PieChart.vue";
 import { computed } from "vue";
-import type { BomBook } from "@/interfaces.ts";
+import type { BomBook, KjvBook, ScriptureData } from "@/interfaces.ts";
 
 const searchStore = useSearchStore();
-const scriptureStore = useScriptureStore();
 
 interface Props {
-  book: {
-    title: BomBook;
-    content: string[][];
-    tags: string[][][];
-    notes: {
-      start: number;
-      end: number;
-      content: string[];
-      style?: string;
-    }[][][];
-  };
+  scriptureBook: 'bookOfMormon'|'kingJamesVersion',
+  book: ScriptureData<BomBook|KjvBook>
 }
 const props = defineProps<Props>();
 
@@ -36,7 +25,7 @@ const areSearchTerms = computed(() => {
   return searchStore.input?.length || false;
 });
 const searchResults = computed(() => {
-  return Object.values(searchStore.searchResults[props.book.title]);
+  return Object.values(searchStore.searchResults[props.book.title]!);
 });
 </script>
 
@@ -50,7 +39,7 @@ const searchResults = computed(() => {
     <el-col :span="16">
       <el-row v-if="areSearchTerms" :gutter="searchStore.graphSpacing">
         <template
-          v-for="(chapter, idx) in scriptureStore.bookOfMormon[book.title]
+          v-for="(chapter, idx) in book!
             .content">
             <pie-chart
               :chapter="idx+1"
@@ -58,6 +47,7 @@ const searchResults = computed(() => {
               :size="searchStore.graphSize"></pie-chart>
         </template>
       </el-row>
+      <el-row v-else></el-row>
     </el-col>
   </el-row>
 </template>

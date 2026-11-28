@@ -1,42 +1,20 @@
 import { defineStore } from "pinia";
 
-import type { BomBook } from "@/interfaces";
+import type { BomBook, KjvBook, ScriptureData } from "@/interfaces";
 import rawBom from "../bom.json" with { type: "json" };
+import rawKjv from "../kjv.json" with { type: "json" };
 
 export const useScriptureStore = defineStore("scripture", () => {
-  // state
-  type Note = {
-    start: number;
-    end: number;
-    content: string[];
-    style?: string;
+  type Scripture<TBooks extends string> = {
+    [K in TBooks]: ScriptureData<K>;
   };
-  type Footnote = {
-    // 1 nephi 1:13 has 2 word phrase
-    start?: number;
-    end?: number;
-    words: string;
-    tg: string[];
-    scriptures: string[];
-  };
-  type Link = {
-    start: number;
-    end: number;
-    scriptures: string[];
-  };
-  type BomData<T extends BomBook> = {
-    title: T;
-    content: string[][];
-    tags: string[][][];
-    notes: Note[][][];
-    footnotes: Footnote[][][];
-    link: Link[][][];
-  };
-  type Bom = {
-    [K in BomBook]: BomData<K>;
-  };
-  const bom = rawBom as Bom;
+  type Bom = Scripture<BomBook>;
+  type Kjv = Scripture<KjvBook>;
 
+  const bom = rawBom as Bom;
+  const kjv = rawKjv as Kjv;
+
+  // TODO save KJV
   const saveJSON = async () => {
     if ("showSaveFilePicker" in window) {
       const handle = await (window as any).showSaveFilePicker({
@@ -73,7 +51,7 @@ export const useScriptureStore = defineStore("scripture", () => {
   };
 
   return {
-    bookOfMormon: bom,
+    scripture: {...bom, ...kjv},
     saveJSON,
   };
 });

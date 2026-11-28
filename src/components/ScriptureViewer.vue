@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { alphabet } from "@/constant";
-import type { BomBook } from "@/interfaces";
+import type { BomBook, KjvBook } from "@/interfaces";
 import { useScriptureStore } from "@/stores/scripture";
 import { useUtilsStore } from "@/stores/util";
 import { computed } from "vue";
@@ -9,7 +9,7 @@ const scriptureStore = useScriptureStore();
 const utilStore = useUtilsStore();
 
 interface Props {
-  book: BomBook;
+  book: BomBook | KjvBook;
   chapter: number;
   verse: number;
   active: boolean;
@@ -25,26 +25,33 @@ const loadNotes = () => {
 
 const hydrateVerse = computed(() => {
   let verseText =
-    scriptureStore.bookOfMormon[props.book]!.content[props.chapter]![
-      props.verse
-    ]!;
+    scriptureStore.scripture[props.book]!.content[props.chapter]![props.verse]!;
   if (props.detailed) {
+    let index = 0;
     for (
       let i = 0;
       i <
-      scriptureStore.bookOfMormon[props.book]!.footnotes[props.chapter]![
+      (scriptureStore.scripture[props.book]!.footnotes[props.chapter]![
         props.verse
-      ]!.length;
+      ]?.length ?? 0);
       i++
     ) {
       const words =
-        scriptureStore.bookOfMormon[props.book]!.footnotes[props.chapter]![
+        scriptureStore.scripture[props.book]!.footnotes[props.chapter]![
           props.verse
         ]![i]!.words;
-      verseText = verseText.replace(
-        words,
-        `<a class="footnote"><sup>${alphabet[i]}</sup>${words}</a>`,
-      );
+        if(utilStore.selection.verses[0] ===  18){
+          console.log(verseText.slice(0, index))
+        }
+        console.log()
+      verseText=verseText.slice(0, index) +
+        verseText
+          .slice(index)
+          .replace(
+            words,
+            `<a class="footnote"><sup>${alphabet[i]}</sup>${words}</a>`,
+          );
+      index = verseText.indexOf(words) + words.length + 30;
     }
   }
 

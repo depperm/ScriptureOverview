@@ -1,12 +1,23 @@
 # Scripture Overview
 
-This application is intended to be able to view where various words occur. Currently only Book of Mormon shows.
+This application is intended to be able to view where various words occur, like a heatmap. Currently only Book of Mormon and KJV shows. Also allows you to search multiple terms, including using regex which allows for more complex searches
 
-## Recommended IDE Setup
+## Local Running
+Click Releases
+
+![Github Releases](image.png)
+
+
+Download the release you want
+
+Unzip, and run index.html
+
+## Editing/Modifying Code 
+### Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
 
-## Recommended Browser Setup
+### Recommended Browser Setup
 
 - Chromium-based browsers (Chrome, Edge, Brave, etc.):
   - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
@@ -15,21 +26,21 @@ This application is intended to be able to view where various words occur. Curre
   - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
   - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
 
-## Type Support for `.vue` Imports in TS
+### Type Support for `.vue` Imports in TS
 
 TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
 
-## Customize configuration
+### Customize configuration
 
 See [Vite Configuration Reference](https://vite.dev/config/).
 
-## Project Setup
+### Project Setup
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+#### Compile and Hot-Reload for Development
 
 ```sh
 npm run dev
@@ -43,7 +54,7 @@ npm run build
 
 ## TODO
 
-- [ ] dark/light/+ theme toggle (top)
+- [x] dark/light/+ theme toggle (top)
 - [ ] theme for pie chart colors
   - [x] display theme to results (menu?)
   - [x] have a few themes
@@ -65,7 +76,9 @@ npm run build
 - [x] add option for opacity in pie charts, depends on total result count
 - [x] build for just running locally
 - [ ] add more
-  - [ ] bible
+  - [x] bible
   - [ ] D&C
   - [ ] add topical guide (is copywrite expired)?
   - [ ] bom witness, intro, random sections
+- BUGS
+  - [ ] adding footnotes on same word but different word (1 Nephi 1:14 'father')

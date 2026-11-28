@@ -5,8 +5,8 @@ import { useScriptureStore } from "./stores/scripture";
 import { useUtilsStore } from "./stores/util";
 import BookOverview from "./components/BookOverview.vue";
 import ScriptureViewer from "./components/ScriptureViewer.vue";
-import { bomBooks } from "./constant.ts";
-import { type BomBook } from "./interfaces.ts";
+import { bomBookNames, kjvBookNames } from "./constant.ts";
+import { type BomBook, type KjvBook } from "./interfaces.ts";
 import { emitter } from "./eventBus.ts";
 import ScriptureRef from "./components/ScriptureRef.vue";
 import TgLink from "./components/TgLink.vue";
@@ -20,16 +20,26 @@ const menuRef = ref();
 
 watch(
   () => utilStore.selection,
-  (selection) => {
-    const bookIndex = String(bomBooks.indexOf(selection.book) + 1);
+  async (selection) => {
+    await nextTick();
+    const bomIdx = bomBookNames.indexOf(selection.book as BomBook);
 
-    menuRef.value?.open(bookIndex);
+    const bookIndex =
+      bomIdx >= 0
+        ? String(bomIdx + 1)
+        : String(
+            bomBookNames.length +
+              kjvBookNames.indexOf(selection.book as KjvBook) +
+              1,
+          );
+
+    menuRef.value?.open(String(bookIndex));
   },
   { deep: true, immediate: true },
 );
 
 const chapterContent = ref<string[]>([]);
-const scriptOrder = ref<keyof typeof orderMap>("normal");
+const scriptOrder = ref<keyof typeof bomOrderMap>("normal");
 const primaryActiveTab = ref("search");
 const inputValue = ref("");
 const inputVisible = ref(false);
@@ -51,19 +61,107 @@ const orderOptions = [
   },
 ];
 
-const orderMap = {
-  normal: [...bomBooks],
-  translated: [...bomBooks.slice(7), ...bomBooks.slice(0, 7)],
+const bomOrderMap = {
+  normal: [...bomBookNames],
+  translated: [...bomBookNames.slice(7), ...bomBookNames.slice(0, 7)],
   chronological: [
-    bomBooks[13]!, // Ether
-    ...bomBooks.slice(0, 13),
-    bomBooks[14]!, // Moroni
+    bomBookNames[13]!, // Ether
+    ...bomBookNames.slice(0, 13),
+    bomBookNames[14]!, // Moroni
   ],
 } satisfies Record<string, BomBook[]>;
+const kjvOrderMap = {
+  normal: [...kjvBookNames],
+  translated: [...kjvBookNames],
+  chronological: [
+    kjvBookNames[0],
+    kjvBookNames[17],
+    kjvBookNames.slice(1, 10),
+    kjvBookNames[12],
+    kjvBookNames[18],
+    kjvBookNames[21],
+    kjvBookNames.slice(19, 21),
+    kjvBookNames[10],
+    kjvBookNames[13],
+    kjvBookNames[30],
+    kjvBookNames[28],
+    kjvBookNames[31],
+    kjvBookNames[29],
+    kjvBookNames[27],
+    kjvBookNames[22],
+    kjvBookNames[32],
+    kjvBookNames[11],
+    kjvBookNames[33],
+    kjvBookNames[35],
+    kjvBookNames[34],
+    kjvBookNames.slice(23, 25),
+    kjvBookNames[26],
+    kjvBookNames[25],
+    kjvBookNames[16],
+    kjvBookNames[14],
+    kjvBookNames.slice(36, 38),
+    kjvBookNames[15],
+    kjvBookNames[38],
+    // New Testament
+    kjvBookNames[58],
+    kjvBookNames.slice(51, 53),
+    kjvBookNames[47],
+    kjvBookNames.slice(45, 47),
+    kjvBookNames[44],
+    kjvBookNames.slice(49, 51),
+    kjvBookNames[56],
+    kjvBookNames[48],
+    kjvBookNames[41],
+    kjvBookNames[43],
+    kjvBookNames[53],
+    kjvBookNames[55],
+    kjvBookNames[54],
+    kjvBookNames[40],
+    kjvBookNames[39],
+    kjvBookNames[57],
+    kjvBookNames.slice(59, 61),
+    kjvBookNames.slice(64),
+    kjvBookNames[42],
+    kjvBookNames.slice(61, 64),
+  ].flat(),
+};
+
+/**
+ * normal: [...dcSections],
+ * chronological: [
+ *   dcSections.slice(1,19),
+ *   dcSections[73],
+ *   dcSections.slice(19,66),
+ *   dcSections[0],
+ *   dcSections.slice(66,70),
+ *   dcSections[132],
+ *   dcSections.slice(70,73),
+ *   dcSections.slice(74,77),
+ *   dcSections.slice(78,81),
+ *   dcSections[77],
+ *   dcSections.slice(81,83),
+ *   dcSections[98],
+ *   dcSections.slice(83,93),
+ *   dcSections.slice(94,96),
+ *   dcSections[93],
+ *   dcSections.slice(96,98),
+ *   dcSections.slice(99,107),
+ *   dcSections[133],
+ *   dcSections[107],
+ *   dcSections[136],
+ *   dcSections.slice(108,132),
+ *   dcSections.slice(108,132),
+ *   dcSections.slice(134)
+ * ]
+ *
+ */
 
 onMounted(() => {
   loadTheme();
-  loadChapter(bomBooks[0]!, 0);
+  loadChapter(bomBookNames[0]!, 0);
+  console.log(scriptureStore.scripture);
+
+  console.log(kjvOrderMap.chronological)
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";
@@ -95,35 +193,39 @@ const handleInputConfirm = () => {
   inputVisible.value = false;
   inputValue.value = "";
 };
-const loadChapter = (book: BomBook, chapterIndex: number, verses = [-1]) => {
+const loadChapter = (
+  book: BomBook | KjvBook,
+  chapterIndex: number,
+  verses = [-1],
+) => {
   // console.log(book, chapterIndex);
   utilStore.selection = { book, chapter: chapterIndex, verses };
   chapterContent.value =
-    scriptureStore.bookOfMormon[book].content[chapterIndex] ?? ([] as string[]);
+    scriptureStore.scripture[book].content[chapterIndex] ?? ([] as string[]);
 };
 const removeTag = (tag: string) => {
   const { book, chapter, verses } = utilStore.selection;
   const verseIndex = verses[0]!;
   const tags =
-    scriptureStore.bookOfMormon[book].tags[chapter]![verseIndex] ??
+    scriptureStore.scripture[book].tags[chapter]![verseIndex] ??
     ([] as string[]);
   const tagIndex = tags.indexOf(tag);
   if (tagIndex > -1) {
     tags.splice(tagIndex, 1);
   }
-  scriptureStore.bookOfMormon[book].tags[chapter]![verseIndex] = tags;
+  scriptureStore.scripture[book].tags[chapter]![verseIndex] = tags;
   scriptureStore.saveJSON();
 };
 const addTag = () => {
   const { book, chapter, verses } = utilStore.selection;
   const verseIndex = verses[0]!;
   const tags =
-    scriptureStore.bookOfMormon[book].tags[chapter]![verseIndex] ??
+    scriptureStore.scripture[book].tags[chapter]![verseIndex] ??
     ([] as string[]);
   if (!tags.includes(inputValue.value)) {
     tags.push(inputValue.value);
   }
-  scriptureStore.bookOfMormon[book].tags[chapter]![verseIndex] = tags;
+  scriptureStore.scripture[book].tags[chapter]![verseIndex] = tags;
 
   inputValue.value = "";
   inputVisible.value = false;
@@ -131,9 +233,15 @@ const addTag = () => {
   scriptureStore.saveJSON();
 };
 
-const books = computed(() => {
-  return orderMap[scriptOrder.value] as BomBook[];
+const bomBooks = computed(() => {
+  return bomOrderMap[scriptOrder.value] as BomBook[];
 });
+const kjvBooks = computed(() => {
+  return kjvOrderMap[scriptOrder.value] as KjvBook[];
+});
+const scriptureBooks = computed(() =>{
+  return [...bomBooks.value, ...kjvBooks.value]
+})
 const activeChapter = computed(
   () => `${utilStore.selection.book}-${utilStore.selection.chapter}`,
 );
@@ -144,7 +252,7 @@ const activeChapter = computed(
     icon=""
     class="no-back-header">
     <template #content>
-      <h1 class="ml-2">Book of Mormon Overview</h1>
+      <h1 class="ml-2">Scripture Overview</h1>
     </template>
     <template #extra>
       Theme
@@ -159,6 +267,7 @@ const activeChapter = computed(
   <el-container>
     <el-tabs
       tab-position="right"
+      class="w-100"
       v-model="primaryActiveTab">
       <el-tab-pane
         label="Search"
@@ -203,11 +312,17 @@ const activeChapter = computed(
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="19">
+          <el-col :span="19" v-loading="searchStore.searching">
             <book-overview
-              v-for="book in books"
+              v-for="book in bomBooks"
+              scriptureBook="bookOfMormon"
               :key="book"
-              :book="scriptureStore.bookOfMormon[book]"></book-overview>
+              :book="scriptureStore.scripture[book]!"></book-overview>
+            <book-overview
+              v-for="book in kjvBooks"
+              scripture-book="kingJamesVersion"
+              :key="book"
+              :book="scriptureStore.scripture[book]!"></book-overview>
           </el-col>
           <el-col :span="4">
             <br />
@@ -216,9 +331,10 @@ const activeChapter = computed(
               style="height: 500px; overflow-y: auto">
               <el-collapse v-model="settings">
                 <el-collapse-item
-                  title="Color Palette"
+                  title="Chart Options"
                   name="1">
-                  <el-select
+                  <el-form-item label="Color Palette" label-position="top">
+                    <el-select
                     v-model="utilStore.chosenTheme"
                     placeholder="Theme"
                     style="width: 240px">
@@ -228,6 +344,8 @@ const activeChapter = computed(
                       :label="item"
                       :value="item" />
                   </el-select>
+                  </el-form-item>
+                  
                   <div
                     v-for="(_, coloridx) in utilStore.colorThemes[
                       utilStore.chosenTheme
@@ -241,11 +359,6 @@ const activeChapter = computed(
                         : "-"
                     }}
                   </div>
-                  <div> </div>
-                </el-collapse-item>
-                <el-collapse-item
-                  title="Chart Options"
-                  name="2">
                   <el-switch v-model="utilStore.opacity" /> Opacity (based on
                   total occurences)
 
@@ -272,7 +385,7 @@ const activeChapter = computed(
                 </el-collapse-item>
                 <el-collapse-item
                   title="Search Options"
-                  name="3">
+                  name="2">
                   <el-switch v-model="utilStore.caseSensitive" /> Case Sensitive
                   (will require re-searching terms)
                 </el-collapse-item>
@@ -291,12 +404,12 @@ const activeChapter = computed(
               :default-active="activeChapter"
               ref="menuRef">
               <el-sub-menu
-                v-for="(book, index) in books"
+                v-for="(book, index) in scriptureBooks"
                 :key="book"
                 :index="String(index + 1)">
                 <template #title>{{ book }}</template>
                 <el-menu-item
-                  v-for="(_, cidx) in scriptureStore.bookOfMormon[book].content"
+                  v-for="(_, cidx) in scriptureStore.scripture[book].content"
                   :key="cidx"
                   :index="`${book}-${cidx}`"
                   @click="loadChapter(book, cidx)">
@@ -310,8 +423,8 @@ const activeChapter = computed(
             v-if="utilStore.selection.chapter >= 0">
             <!-- {{ chapterContent }} -->
             <scripture-viewer
-              v-for="(verses, verse) in scriptureStore.bookOfMormon[
-                utilStore.selection.book
+              v-for="(_, verse) in scriptureStore.scripture[
+                utilStore.selection.book as BomBook
               ].content[utilStore.selection.chapter]"
               :key="verse"
               :book="utilStore.selection.book"
@@ -335,7 +448,7 @@ const activeChapter = computed(
               <ol>
                 <li
                   type="a"
-                  v-for="foot in scriptureStore.bookOfMormon[
+                  v-for="foot in scriptureStore.scripture[
                     utilStore.selection.book
                   ]!.footnotes[utilStore.selection.chapter]![
                     utilStore.selection.verses[0]!
@@ -353,7 +466,7 @@ const activeChapter = computed(
               </ol>
               <h4>Tags:</h4>
               <el-tag
-                v-for="tag in scriptureStore.bookOfMormon[
+                v-for="tag in scriptureStore.scripture[
                   utilStore.selection.book
                 ]!.tags[utilStore.selection.chapter]![
                   utilStore.selection.verses[0]!
@@ -417,6 +530,43 @@ const activeChapter = computed(
               >
             </ul>
           </li>
+          <li
+            ><a
+              href="https://archive.org/details/TheHolyBiblekjv1611Wapocrypha/page/n17/mode/2up"
+              target="_"
+              >Bible (KJV)</a
+            >
+            <ul>
+              <li
+                >Reference 1<a
+                  href="https://www.biblegateway.com/learn/bible-101/about-the-bible/when-was-the-bible-written/"
+                  target="_"
+                  >When Was Each Book of the Bible Written?</a
+                >
+              </li>
+              <li
+                >Reference 2<a
+                  href="https://wednesdayintheword.com/oldtestamentchronology/"
+                  target="_"
+                  >Old Testament Books in Chronological Order</a
+                ></li
+              >
+              <li
+                >Reference 3<a
+                  href="https://biblestudy.org.nz/chronological-order-of-new-testament/"
+                  target="_"
+                  >Chronological Order of New Testament</a
+                ></li
+              >
+            </ul>
+          </li>
+          <li
+            ><a
+              href=""
+              target=""
+              >Doctrine and Covenants</a
+            ></li
+          >
         </ul>
       </el-tab-pane>
     </el-tabs>
@@ -436,6 +586,9 @@ const activeChapter = computed(
 .no-back-header :deep(.el-page-header__back),
 .no-back-header :deep(.el-divider--vertical) {
   display: none;
+}
+.w-100 {
+  width: 100%;
 }
 /* header {
   line-height: 1.5;

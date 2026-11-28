@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useUtilsStore } from "@/stores/util";
 import { emitter } from "@/eventBus";
-import type { BomBook } from "@/interfaces";
-import { bomBooks } from "@/constant";
+import type { BomBook, KjvBook } from "@/interfaces";
+import { bomBookNames, kjvBookNames } from "@/constant";
 
 interface Props {
   verse: string;
@@ -18,8 +18,8 @@ const utilsStore = useUtilsStore();
 const clickVerse = () => {
   //   console.log("Clicked verse:", verse);
   const info = props.verse.match(/([\w\s]+) (\d+):(\d+(-\d+)?)/);
-  //   console.log(info, bomBooks);
-  if (info && bomBooks.includes(info[1]! as BomBook)) {
+  //   console.log(info, bomBookNames);
+  if (info && (bomBookNames.includes(info[1]! as BomBook) || kjvBookNames.includes(info[1]! as KjvBook))) {
     const verses = info[3]
       ?.split("-")
       .map(Number)
@@ -31,7 +31,7 @@ const clickVerse = () => {
       verses: verses || [-1],
     };
     emitter.emit("readVerse");
-  } else if (info && !bomBooks.includes(info[1]! as BomBook)) {
+  }  else if (info && !bomBookNames.includes(info[1]! as BomBook) && !kjvBookNames.includes(info[1]! as KjvBook)) {
     console.log("scripture ref not in bom");
   }
 };

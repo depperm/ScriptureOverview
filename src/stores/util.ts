@@ -1,14 +1,14 @@
 import { ref, computed } from "vue";
 import { defineStore } from "pinia";
-import type { BomBook } from "@/interfaces";
-import { bomBooks } from "@/constant";
+import type { BomBook, KjvBook } from "@/interfaces";
+import { bomBookNames } from "@/constant";
 
 export const useUtilsStore = defineStore(
   "utils",
   () => {
-    const selection = ref<{ book: BomBook; chapter: number; verses: number[] }>(
+    const selection = ref<{ book: BomBook|KjvBook; chapter: number; verses: number[] }>(
       {
-        book: bomBooks[0],
+        book: bomBookNames[0],
         chapter: 0,
         verses: [-1],
       },
