@@ -1,6 +1,6 @@
 # Scripture Overview
 
-This application is intended to be able to view where various words occur, like a heatmap. Currently only Book of Mormon and KJV shows. Also allows you to search multiple terms, including using regex which allows for more complex searches
+This application is intended to be able to view where various words occur within scripture, like a heatmap. Currently only Book of Mormon and KJV shows. Also allows you to search multiple terms, including using regex which allows for more complex searches
 
 ## Local Running
 Click Releases
@@ -11,6 +11,22 @@ Click Releases
 Download the release you want
 
 Unzip, and run index.html
+
+### Options
+Select Chart Options on the right hand side
+
+![Chart options](image-1.png)
+#### Pie Chart Color
+Choose from one of the selected Color Palettes to change how the word representation displays. While currently themes are preset, every color can be manually edited by clicking on the color and then selecting the color you want.
+
+#### Pie Chart Opacity/Tranparency
+Opacity, toggles transparency based on the total word results. So if you search faith, and it shows up 500 times total, but only 5 in a specific chapter it will be a lot more transparent than normal.
+
+#### Chart Size
+If you want to see more of the results, make the charts smaller. If you want to see a better break down make them bigger.
+
+#### Chart Spacing
+The space between the charts
 
 ## Editing/Modifying Code 
 ### Recommended IDE Setup
