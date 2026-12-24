@@ -30,7 +30,9 @@ const searchResults = computed(() => {
 </script>
 
 <template>
-  <el-row :gutter="20">
+  <el-row
+    :gutter="20"
+    class="scripture-book">
     <el-col :span="6">
       <div>
         {{ book.title }}

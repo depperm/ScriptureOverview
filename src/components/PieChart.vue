@@ -14,12 +14,16 @@ interface Props {
   chapter: number;
 }
 
-const { items = [], size = 100, chapter } = defineProps<Props>();
-const visible = ref(false);
-const tooltipContent = ref<TooltipSlice>();
-const triggerRef = ref<HTMLElement | null>(null);
-
 const pinned = ref(false);
+const pinnedContent = ref<TooltipSlice>();
+const pinnedRef = ref<HTMLElement | null>(null);
+
+const hovered = ref(false);
+const hoverContent = ref<TooltipSlice>();
+const hoverRef = ref<HTMLElement | null>(null);
+
+const { items = [], size = 100, chapter } = defineProps<Props>();
+
 const svgRef = ref<SVGSVGElement | null>(null);
 // Math.floor(Math.random() * 100) + 1
 watch(pinned, (isPinned) => {
@@ -41,9 +45,14 @@ const onOutsidePointerDown = (event: PointerEvent) => {
 };
 const closeTooltip = () => {
   pinned.value = false;
-  visible.value = false;
 };
-watch(() => items, closeTooltip);
+watch(
+  () => items,
+  () => {
+    closeTooltip();
+    hideTooltip();
+  },
+);
 const removeListeners = () => {
   document.removeEventListener("pointerdown", onOutsidePointerDown, true);
   document.removeEventListener("keydown", onKeydown);
@@ -58,32 +67,27 @@ const polarToCartesian = (cx: number, cy: number, angleInDegrees: number) => {
     y: cy + radius.value * Math.sin(radians),
   };
 };
-const openTooltip = (event: MouseEvent, slice: TooltipSlice) => {
-  triggerRef.value = event.currentTarget as HTMLElement;
-  tooltipContent.value = slice;
-  visible.value = true;
-};
 const togglePin = (event: MouseEvent, slice: TooltipSlice) => {
-  if (pinned.value && triggerRef.value === event.currentTarget) {
+  const el = event.currentTarget as HTMLElement;
+  if (pinned.value && pinnedRef.value === el) {
     closeTooltip();
     return;
   }
-  openTooltip(event, slice);
+  pinnedRef.value = el;
+  pinnedContent.value = slice;
   pinned.value = true;
+  hideTooltip();
 };
 
-const showTooltip = (
-  event: MouseEvent,
-  slice: TooltipSlice,
-) => {
-  triggerRef.value = event.currentTarget as HTMLElement;
-  tooltipContent.value = slice;
-  visible.value = true;
+const showTooltip = (event: MouseEvent, slice: TooltipSlice) => {
+  const el = event.currentTarget as HTMLElement;
+  if (pinned.value && el === pinnedRef.value) return;
+  hoverRef.value = el;
+  hoverContent.value = slice;
+  hovered.value = true;
 };
 const hideTooltip = () => {
-  if (!pinned.value) {
-    visible.value = false;
-  }
+  hovered.value = false;
 };
 
 const radius = computed(() => size / 2);
@@ -159,9 +163,7 @@ const slices = computed<PieSlice[]>(() => {
     };
   });
 });
-const isEmpty = computed(
-  () => items.every((item) => !item.verses?.length)
-);
+const isEmpty = computed(() => items.every((item) => !item.verses?.length));
 const getOpacity = (idx: number) => {
   if (utilStore.opacity) {
     return (
@@ -242,10 +244,6 @@ const getOpacity = (idx: number) => {
         v-else
         v-for="(slice, index) in slices"
         :key="index">
-        <!-- <el-tooltip
-          :content="listOfVerses(slice.title).join(', ')"
-          placement="right"
-          :disabled="listOfVerses(slice.title).length === 0"> -->
         <circle
           v-if="slice.fullCircle"
           :cx="radius"
@@ -264,28 +262,44 @@ const getOpacity = (idx: number) => {
           @pointerenter="showTooltip($event, slice)"
           @pointerleave="hideTooltip"
           @click="togglePin($event, slice)" />
-        <!-- </el-tooltip> -->
       </template>
     </svg>
+    <!-- pinned: clickable -->
     <el-tooltip
-      :visible="visible"
-      :virtual-ref="triggerRef"
+      :visible="pinned"
+      :trigger="[]"
+      :virtual-ref="pinnedRef"
       popper-class="pie-tooltip"
-      virtual-triggering
       persistent
+      virtual-triggering
       placement="bottom">
       <template #content>
-        <b>{{ tooltipContent?.title }}</b>
+        <b>{{ pinnedContent?.title }}</b>
         <br />
         <scripture-ref
-          v-for="verse in tooltipContent?.verses"
+          v-for="verse in pinnedContent?.verses"
           :key="verse"
           :verse="verse"
           :breaker="true" />
-        <!-- <template v-for="verse in tooltipContent?.verses">
-          <span @click="clickVerse(verse)">{{ verse }}</span>
-          <br />
-        </template> -->
+      </template>
+    </el-tooltip>
+
+    <!-- hover: preview only -->
+    <el-tooltip
+      :visible="hovered"
+      :trigger="[]"
+      :virtual-ref="hoverRef"
+      popper-class="pie-preview"
+      virtual-triggering
+      placement="top">
+      <template #content>
+        <b>{{ hoverContent?.title }}</b>
+        <br />
+        <scripture-ref
+          v-for="verse in hoverContent?.verses"
+          :key="verse"
+          :verse="verse"
+          :breaker="true" />
       </template>
     </el-tooltip>
   </el-col>

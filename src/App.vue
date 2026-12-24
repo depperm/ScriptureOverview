@@ -164,16 +164,16 @@ onMounted(() => {
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";
-    scrollToTop()
+    scrollToTop();
   });
 });
-const scrollToTop=()=>{
+const scrollToTop = () => {
   window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'smooth'
-    });
-}
+    top: 0,
+    left: 0,
+    behavior: "smooth",
+  });
+};
 const loadTheme = () => {
   // Adds the class to the <html> tag
   if (utilStore.darkTheme) {
@@ -283,7 +283,7 @@ const activeChapter = computed(
         <el-row :gutter="20">
           <el-col :span="5">
             <el-form-item
-              label="Book Order"
+              label="Book Order (per Scripture)"
               label-position="top">
               <el-select
                 v-model="scriptOrder"
@@ -412,40 +412,40 @@ const activeChapter = computed(
         <el-row :gutter="8">
           <el-col :span="3">
             <el-scrollbar height="100vh">
-            <el-menu
-              :default-active="activeChapter"
-              ref="menuRef">
-              <el-sub-menu
-                v-for="(book, index) in scriptureBooks"
-                :key="book"
-                :index="String(index + 1)">
-                <template #title>{{ book }}</template>
-                <el-menu-item
-                  v-for="(_, cidx) in scriptureStore.scripture[book].content"
-                  :key="cidx"
-                  :index="`${book}-${cidx}`"
-                  @click="loadChapter(book, cidx)">
-                  Chapter {{ cidx + 1 }}
-                </el-menu-item>
-              </el-sub-menu>
-            </el-menu>
-          </el-scrollbar>
+              <el-menu
+                :default-active="activeChapter"
+                ref="menuRef">
+                <el-sub-menu
+                  v-for="(book, index) in scriptureBooks"
+                  :key="book"
+                  :index="String(index + 1)">
+                  <template #title>{{ book }}</template>
+                  <el-menu-item
+                    v-for="(_, cidx) in scriptureStore.scripture[book].content"
+                    :key="cidx"
+                    :index="`${book}-${cidx}`"
+                    @click="loadChapter(book, cidx)">
+                    Chapter {{ cidx + 1 }}
+                  </el-menu-item>
+                </el-sub-menu>
+              </el-menu>
+            </el-scrollbar>
           </el-col>
           <el-col
             :span="15"
             v-if="utilStore.selection.chapter >= 0">
             <!-- {{ chapterContent }} -->
-              <el-scrollbar height="100vh">
-            <scripture-viewer
-              v-for="(_, verse) in scriptureStore.scripture[
-                utilStore.selection.book as BomBook
-              ].content[utilStore.selection.chapter]"
-              :key="verse"
-              :book="utilStore.selection.book"
-              :chapter="utilStore.selection.chapter"
-              :active="utilStore.selection.verses.includes(verse)"
-              :verse="verse"
-              :detailed="true"></scripture-viewer>
+            <el-scrollbar height="100vh">
+              <scripture-viewer
+                v-for="(_, verse) in scriptureStore.scripture[
+                  utilStore.selection.book as BomBook
+                ].content[utilStore.selection.chapter]"
+                :key="verse"
+                :book="utilStore.selection.book"
+                :chapter="utilStore.selection.chapter"
+                :active="utilStore.selection.verses.includes(verse)"
+                :verse="verse"
+                :detailed="true"></scripture-viewer>
             </el-scrollbar>
           </el-col>
           <el-col
@@ -528,7 +528,7 @@ const activeChapter = computed(
                 >
                 <ul>
                   <li
-                    >Referenced: 
+                    >Referenced:
                     <a
                       href="https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/scriptures/approved-adjustments_eng.pdf"
                       target="_"
@@ -555,21 +555,24 @@ const activeChapter = computed(
                 >
                 <ul>
                   <li
-                    >Reference 1: <a
+                    >Reference 1:
+                    <a
                       href="https://www.biblegateway.com/learn/bible-101/about-the-bible/when-was-the-bible-written/"
                       target="_"
                       >When Was Each Book of the Bible Written?</a
                     >
                   </li>
                   <li
-                    >Reference 2:  <a
+                    >Reference 2:
+                    <a
                       href="https://wednesdayintheword.com/oldtestamentchronology/"
                       target="_"
                       >Old Testament Books in Chronological Order</a
                     ></li
                   >
                   <li
-                    >Reference 3: <a
+                    >Reference 3:
+                    <a
                       href="https://biblestudy.org.nz/chronological-order-of-new-testament/"
                       target="_"
                       >Chronological Order of New Testament</a
@@ -615,6 +618,9 @@ const activeChapter = computed(
 }
 .w-100 {
   width: 100%;
+}
+.scripture-book:nth-child(even) {
+  background: rgba(128, 128, 128, 0.2);
 }
 /* header {
   line-height: 1.5;
