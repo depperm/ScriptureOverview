@@ -164,8 +164,16 @@ onMounted(() => {
 
   emitter.on("readVerse", () => {
     primaryActiveTab.value = "read";
+    scrollToTop()
   });
 });
+const scrollToTop=()=>{
+  window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    });
+}
 const loadTheme = () => {
   // Adds the class to the <html> tag
   if (utilStore.darkTheme) {
@@ -403,6 +411,7 @@ const activeChapter = computed(
         <!-- {{ selection }} -->
         <el-row :gutter="8">
           <el-col :span="3">
+            <el-scrollbar height="100vh">
             <el-menu
               :default-active="activeChapter"
               ref="menuRef">
@@ -420,11 +429,13 @@ const activeChapter = computed(
                 </el-menu-item>
               </el-sub-menu>
             </el-menu>
+          </el-scrollbar>
           </el-col>
           <el-col
             :span="15"
             v-if="utilStore.selection.chapter >= 0">
             <!-- {{ chapterContent }} -->
+              <el-scrollbar height="100vh">
             <scripture-viewer
               v-for="(_, verse) in scriptureStore.scripture[
                 utilStore.selection.book as BomBook
@@ -435,6 +446,7 @@ const activeChapter = computed(
               :active="utilStore.selection.verses.includes(verse)"
               :verse="verse"
               :detailed="true"></scripture-viewer>
+            </el-scrollbar>
           </el-col>
           <el-col
             :span="5"

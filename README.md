@@ -74,7 +74,7 @@ npm run build
 - [ ] theme for pie chart colors
   - [x] display theme to results (menu?)
   - [x] have a few themes
-  - [ ] option to edit themes
+  - [ ] option to edit/save themes
   - [ ] option to create themes
 - [ ] view scriptures
   - [x] read
@@ -82,7 +82,7 @@ npm run build
   - [x] view tag
   - [ ] view notes
   - [x] TG link (if not add, link to official)
-  - [ ] bible link (if not add, link to official,...maybe option for translation)
+  - [ ] bible link (...maybe option for translation)
 - [ ] edit scriptures
   - [x] add tag
   - [ ] add notes/highlights
@@ -91,10 +91,15 @@ npm run build
 - [x] search shows result word (for regex/partial-in parenthesis next to verse)
 - [x] add option for opacity in pie charts, depends on total result count
 - [x] build for just running locally
+- [ ] option to hide individual books (have parent option to hide entire book)
+- [ ] tooltip saying chapter and None for no results
+- [ ] fix opacity a bit (maybe per book)
+- [ ] option to toggle regex search
+- [ ] context option, +- # words
+- [ ] show total occurences
 - [ ] add more
   - [x] bible
   - [ ] D&C
-  - [ ] add topical guide (is copywrite expired)?
   - [ ] bom witness, intro, random sections
 - BUGS
   - [x] adding footnotes on same word but different word (1 Nephi 1:17 'father')

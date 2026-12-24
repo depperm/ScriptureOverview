@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { IResult } from "@/interfaces";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import ScriptureRef from "./ScriptureRef.vue";
 import { useUtilsStore } from "@/stores/util.ts";
 import { useSearchStore } from "@/stores/search.ts";
 
 const utilStore = useUtilsStore();
 const searchStore = useSearchStore();
-
+type TooltipSlice = { title: string; verses: string[] };
 interface Props {
   items?: IResult[];
   size?: number;
@@ -16,9 +16,39 @@ interface Props {
 
 const { items = [], size = 100, chapter } = defineProps<Props>();
 const visible = ref(false);
-const tooltipContent = ref<{ title: string; verses: string[] }>();
+const tooltipContent = ref<TooltipSlice>();
 const triggerRef = ref<HTMLElement | null>(null);
+
+const pinned = ref(false);
+const svgRef = ref<SVGSVGElement | null>(null);
 // Math.floor(Math.random() * 100) + 1
+watch(pinned, (isPinned) => {
+  if (isPinned) {
+    document.addEventListener("pointerdown", onOutsidePointerDown, true);
+    document.addEventListener("keydown", onKeydown);
+  } else {
+    removeListeners();
+  }
+});
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") closeTooltip();
+};
+const onOutsidePointerDown = (event: PointerEvent) => {
+  const target = event.target as Element;
+  // slice clicks are handled by togglePin, and the tooltip must stay clickable
+  if (svgRef.value?.contains(target) || target.closest(".pie-tooltip")) return;
+  closeTooltip();
+};
+const closeTooltip = () => {
+  pinned.value = false;
+  visible.value = false;
+};
+watch(() => items, closeTooltip);
+const removeListeners = () => {
+  document.removeEventListener("pointerdown", onOutsidePointerDown, true);
+  document.removeEventListener("keydown", onKeydown);
+};
+onBeforeUnmount(removeListeners);
 
 const polarToCartesian = (cx: number, cy: number, angleInDegrees: number) => {
   const radians = ((angleInDegrees - 90) * Math.PI) / 180;
@@ -28,14 +58,32 @@ const polarToCartesian = (cx: number, cy: number, angleInDegrees: number) => {
     y: cy + radius.value * Math.sin(radians),
   };
 };
+const openTooltip = (event: MouseEvent, slice: TooltipSlice) => {
+  triggerRef.value = event.currentTarget as HTMLElement;
+  tooltipContent.value = slice;
+  visible.value = true;
+};
+const togglePin = (event: MouseEvent, slice: TooltipSlice) => {
+  if (pinned.value && triggerRef.value === event.currentTarget) {
+    closeTooltip();
+    return;
+  }
+  openTooltip(event, slice);
+  pinned.value = true;
+};
 
 const showTooltip = (
   event: MouseEvent,
-  slice: { title: string; verses: string[] },
+  slice: TooltipSlice,
 ) => {
   triggerRef.value = event.currentTarget as HTMLElement;
   tooltipContent.value = slice;
   visible.value = true;
+};
+const hideTooltip = () => {
+  if (!pinned.value) {
+    visible.value = false;
+  }
 };
 
 const radius = computed(() => size / 2);
@@ -140,7 +188,8 @@ const getOpacity = (idx: number) => {
     <svg
       :viewBox="`0 0 ${size} ${size}`"
       :height="size"
-      :width="size">
+      :width="size"
+      ref="svgRef">
       <!-- Empty state -->
       <defs>
         <filter
@@ -205,21 +254,25 @@ const getOpacity = (idx: number) => {
           :fill="slice.color"
           :fill-opacity="getOpacity(index)"
           @pointerenter="showTooltip($event, slice)"
-          @pointerleave="visible = false" />
+          @pointerleave="hideTooltip" />
         <path
           v-else
+          class="slice"
           :d="slice.path"
           :fill="slice.color"
           :fill-opacity="getOpacity(index)"
           @pointerenter="showTooltip($event, slice)"
-          @pointerleave="visible = false" />
+          @pointerleave="hideTooltip"
+          @click="togglePin($event, slice)" />
         <!-- </el-tooltip> -->
       </template>
     </svg>
     <el-tooltip
-      v-model:visible="visible"
+      :visible="visible"
       :virtual-ref="triggerRef"
+      popper-class="pie-tooltip"
       virtual-triggering
+      persistent
       placement="bottom">
       <template #content>
         <b>{{ tooltipContent?.title }}</b>
@@ -248,5 +301,8 @@ const getOpacity = (idx: number) => {
   flex: 1 1 0%;
   width: auto;
   max-width: none;
+}
+.slice {
+  cursor: pointer;
 }
 </style>
