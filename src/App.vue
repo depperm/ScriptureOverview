@@ -341,6 +341,7 @@ const activeChapter = computed(
                 scriptureBook="bookOfMormon"
                 :key="book"
                 :book="scriptureStore.scripture[book]!"></book-overview>
+              <el-row class="divider"></el-row>
               <book-overview
                 v-for="book in kjvBooks"
                 scripture-book="kingJamesVersion"
@@ -448,7 +449,6 @@ const activeChapter = computed(
       <el-tab-pane
         label="Read"
         name="read">
-        <!-- {{ selection }} -->
         <el-row :gutter="8">
           <el-col :span="3">
             <el-scrollbar height="100vh">
@@ -474,7 +474,6 @@ const activeChapter = computed(
           <el-col
             :span="15"
             v-if="utilStore.selection.chapter >= 0">
-            <!-- {{ chapterContent }} -->
             <el-scrollbar height="100vh">
               <scripture-viewer
                 v-for="(_, verse) in scriptureStore.scripture[
@@ -662,30 +661,8 @@ const activeChapter = computed(
 .scripture-book:nth-child(even) {
   background: rgba(128, 128, 128, 0.2);
 }
-/* header {
-  line-height: 1.5;
+.divider {
+  height: 5px;
+  background-color: darkgray;
 }
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-} */
 </style>
