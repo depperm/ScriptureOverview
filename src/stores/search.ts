@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 
 import { bomBookNames, kjvBookNames } from "../constant.ts";
 import type { BomBook, KjvBook } from "@/interfaces.ts";
@@ -26,10 +26,22 @@ export const useSearchStore = defineStore(
     const termResults = ref<IResult[][]>([]);
     const tagResults = ref<IResult[][]>([]);
 
+    const pretext = ref(0);
+    const posttext = ref(0);
+    const useRegex = ref(true);
+
     // const totalCounts =ref<number[]>([])
 
     const termSearch = (termToFind: string) => {
       const lastIndex = termResults.value.length - 1;
+
+      let sanitizedTerm =
+        termToFind.length === 1
+          ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          : termToFind; // Escape special characters for regex
+      sanitizedTerm = `([^ ]+ ){0,${pretext.value}}([^ ]*${sanitizedTerm}[^ ]*)( [^ ]+){0,${posttext.value}}`; // for getting word it is a part of (test: testament, testified, etc)
+      console.log(sanitizedTerm);
+
       for (let book of bomBookNames) {
         const verses: IVerseMatch[] = [];
         let totalCount = 0;
@@ -37,11 +49,9 @@ export const useSearchStore = defineStore(
         scriptureStore.scripture[book]!.content.forEach(
           (chapter, chapterNum) => {
             chapter.forEach((verse, verseNum) => {
-              let sanitizedTerm =
-                termToFind.length === 1
-                  ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-                  : termToFind; // Escape special characters for regex
-              sanitizedTerm = `(\\b[^ ]*${sanitizedTerm}[^ ]*\\b)`; // for getting word it is a part of (test: testament, testified, etc)
+              if (useRegex.value) {
+              }
+
               const matches = verse.match(
                 new RegExp(
                   sanitizedTerm,
@@ -166,6 +176,27 @@ export const useSearchStore = defineStore(
         });
       }
     };
+    watch(posttext, async () => {
+      const temp = [...input.value];
+      input.value = [];
+      await nextTick();
+      input.value = [...temp];
+    });
+    watch(pretext, async () => {
+      const temp = [...input.value];
+      input.value = [];
+      await nextTick();
+      input.value = [...temp];
+    });
+    watch(
+      () => utilStore.caseSensitive,
+      async () => {
+        const temp = [...input.value];
+        input.value = [];
+        await nextTick();
+        input.value = [...temp];
+      },
+    );
 
     watch(input, (newValue, oldValue) => {
       console.log("WATCH", newValue, oldValue);
@@ -211,19 +242,27 @@ export const useSearchStore = defineStore(
             termSearch(normalized);
           }
         }
-      } else {
+      } else if (newValue.length < oldValue.length) {
         // REMOVE from search
         const setB = new Set(newValue);
 
         const difference = oldValue.filter((item) => !setB.has(item))[0]!; //Array.from(setA.difference(setB))
-        if (difference.startsWith("[") && difference.endsWith("]")) {
-          const index = tagItems.value.indexOf(difference);
-          tagItems.value.splice(index, 1);
-          tagResults.value.splice(index, 1);
+        console.log("####", difference);
+        if (difference) {
+          if (difference.startsWith("[") && difference.endsWith("]")) {
+            const index = tagItems.value.indexOf(difference);
+            tagItems.value.splice(index, 1);
+            tagResults.value.splice(index, 1);
+          } else {
+            const index = termItems.value.indexOf(difference);
+            termItems.value.splice(index, 1);
+            termResults.value.splice(index, 1);
+          }
         } else {
-          const index = termItems.value.indexOf(difference);
-          termItems.value.splice(index, 1);
-          termResults.value.splice(index, 1);
+          termItems.value = [];
+          termResults.value = [];
+          tagItems.value = [];
+          tagResults.value = [];
         }
       }
       searching.value = false;
@@ -341,6 +380,9 @@ export const useSearchStore = defineStore(
       graphSpacing,
       totalCounts,
       searching,
+      pretext,
+      posttext,
+      useRegex,
     };
   },
   { persist: true },

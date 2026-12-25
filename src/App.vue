@@ -259,7 +259,7 @@ const activeChapter = computed(
     icon=""
     class="no-back-header">
     <template #content>
-      <h1 class="ml-2">Scripture Overview</h1>
+      <h1 class="ml-2">Scripture Overview</h1>{{ searchStore.searching }}
     </template>
     <template #extra>
       Theme
@@ -321,7 +321,16 @@ const activeChapter = computed(
         <el-row :gutter="20">
           <el-col
             :span="19"
-            v-loading="searchStore.searching">
+            v-if="searchStore.searching">
+            <el-progress
+              :percentage="100"
+              status="warning"
+              :indeterminate="true"
+              :duration="1" />
+          </el-col>
+          <el-col
+            :span="19"
+            v-else>
             <book-overview
               v-for="book in bomBooks"
               scriptureBook="bookOfMormon"
@@ -397,8 +406,32 @@ const activeChapter = computed(
                 <el-collapse-item
                   title="Search Options"
                   name="2">
+                  <br />
                   <el-switch v-model="utilStore.caseSensitive" /> Case Sensitive
-                  (will require re-searching terms)
+                  <br />
+                  <el-switch v-model="searchStore.useRegex" /> Use Regex
+                  <br />
+                  Surrounding Word Context:
+                  <el-row>
+                    <el-col :span="10">Pre-text</el-col>
+                    <el-col :span="14">
+                      <el-input-number
+                        v-model="searchStore.pretext"
+                        :min="0"
+                        :max="10"
+                        controls-position="right" />
+                    </el-col>
+                  </el-row>
+                  <el-row>
+                    <el-col :span="10">Post-text</el-col>
+                    <el-col :span="14">
+                      <el-input-number
+                        v-model="searchStore.posttext"
+                        :min="0"
+                        :max="10"
+                        controls-position="right" />
+                    </el-col>
+                  </el-row>
                 </el-collapse-item>
               </el-collapse>
             </div>
