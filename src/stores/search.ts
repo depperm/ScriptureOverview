@@ -90,11 +90,6 @@ export const useSearchStore = defineStore(
         scriptureStore.scripture[book]!.content.forEach(
           (chapter, chapterNum) => {
             chapter.forEach((verse, verseNum) => {
-              let sanitizedTerm =
-                termToFind.length === 1
-                  ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-                  : termToFind; // Escape special characters for regex
-              sanitizedTerm = `(\\b[^ ]*${sanitizedTerm}[^ ]*\\b)`; // for getting word it is a part of (test: testament, testified, etc)
               const matches = verse.match(
                 new RegExp(
                   sanitizedTerm,
