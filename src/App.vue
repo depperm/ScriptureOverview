@@ -325,16 +325,7 @@ const activeChapter = computed(
         <el-row :gutter="20">
           <el-col
             :span="19"
-            v-if="searchStore.searching">
-            <el-progress
-              :percentage="100"
-              status="warning"
-              :indeterminate="true"
-              :duration="1" />
-          </el-col>
-          <el-col
-            :span="19"
-            v-else>
+            class="overlay-wrapper">
             <el-scrollbar height="80vh">
               <book-overview
                 v-for="book in bomBooks"
@@ -348,6 +339,11 @@ const activeChapter = computed(
                 :key="book"
                 :book="scriptureStore.scripture[book]!"></book-overview>
             </el-scrollbar>
+            <div
+              class="overlay"
+              v-if="searchStore.searching"
+              ><h2>Loading and updating charts...</h2></div
+            >
           </el-col>
           <el-col :span="4">
             <br />
@@ -417,7 +413,7 @@ const activeChapter = computed(
                   <el-switch v-model="utilStore.caseSensitive" /> Case Sensitive
                   <br />
                   <el-switch v-model="searchStore.useRegex" /> Use Regex &
-                  partial word search
+                  partial word search (ex: faith-faith, faithful, etc vs faith-faith)
                   <br />
                   Surrounding Word Context:
                   <el-row>
@@ -664,5 +660,18 @@ const activeChapter = computed(
 .divider {
   height: 5px;
   background-color: darkgray;
+}
+.overlay-wrapper {
+  position: relative;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(128, 128, 128, 0.3);
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
 }
 </style>
