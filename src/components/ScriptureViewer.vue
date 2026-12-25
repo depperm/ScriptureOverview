@@ -70,5 +70,6 @@ const hydrateVerse = computed(() => {
 .active-verse {
   border-left: 2px solid aqua;
   padding-left: 4px;
+  background-color: color-mix(in srgb, aqua 10%, transparent);
 }
 </style>

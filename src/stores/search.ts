@@ -34,12 +34,17 @@ export const useSearchStore = defineStore(
 
     const termSearch = (termToFind: string) => {
       const lastIndex = termResults.value.length - 1;
+      let sanitizedTerm = "";
+      if (useRegex.value) {
+        sanitizedTerm =
+          termToFind.length === 1
+            ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            : termToFind; // Escape special characters for regex
+        sanitizedTerm = `([^ ]+ ){0,${pretext.value}}([^ ]*${sanitizedTerm}[^ ]*)( [^ ]+){0,${posttext.value}}`; // for getting word it is a part of (test: testament, testified, etc)
+      } else {
+        sanitizedTerm = `([^ ]+ ){0,${pretext.value}}(\b${sanitizedTerm}\b)( [^ ]+){0,${posttext.value}}`;
+      }
 
-      let sanitizedTerm =
-        termToFind.length === 1
-          ? termToFind.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-          : termToFind; // Escape special characters for regex
-      sanitizedTerm = `([^ ]+ ){0,${pretext.value}}([^ ]*${sanitizedTerm}[^ ]*)( [^ ]+){0,${posttext.value}}`; // for getting word it is a part of (test: testament, testified, etc)
       console.log(sanitizedTerm);
 
       for (let book of bomBookNames) {
@@ -49,9 +54,6 @@ export const useSearchStore = defineStore(
         scriptureStore.scripture[book]!.content.forEach(
           (chapter, chapterNum) => {
             chapter.forEach((verse, verseNum) => {
-              if (useRegex.value) {
-              }
-
               const matches = verse.match(
                 new RegExp(
                   sanitizedTerm,
@@ -176,25 +178,25 @@ export const useSearchStore = defineStore(
         });
       }
     };
-    watch(posttext, async () => {
+    const reSearchSame = async () => {
       const temp = [...input.value];
       input.value = [];
       await nextTick();
       input.value = [...temp];
+    };
+    watch(useRegex, () => {
+      reSearchSame();
+    });
+    watch(posttext, async () => {
+      reSearchSame();
     });
     watch(pretext, async () => {
-      const temp = [...input.value];
-      input.value = [];
-      await nextTick();
-      input.value = [...temp];
+      reSearchSame();
     });
     watch(
       () => utilStore.caseSensitive,
       async () => {
-        const temp = [...input.value];
-        input.value = [];
-        await nextTick();
-        input.value = [...temp];
+        reSearchSame();
       },
     );
 

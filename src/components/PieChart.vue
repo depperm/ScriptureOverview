@@ -12,6 +12,7 @@ interface Props {
   items?: IResult[];
   size?: number;
   chapter: number;
+  book: string;
 }
 
 const pinned = ref(false);
@@ -22,7 +23,7 @@ const hovered = ref(false);
 const hoverContent = ref<TooltipSlice>();
 const hoverRef = ref<HTMLElement | null>(null);
 
-const { items = [], size = 100, chapter } = defineProps<Props>();
+const { items = [], size = 100, chapter, book } = defineProps<Props>();
 
 const svgRef = ref<SVGSVGElement | null>(null);
 // Math.floor(Math.random() * 100) + 1
@@ -79,11 +80,15 @@ const togglePin = (event: MouseEvent, slice: TooltipSlice) => {
   hideTooltip();
 };
 
-const showTooltip = (event: MouseEvent, slice: TooltipSlice) => {
+const showTooltip = (event: MouseEvent, slice: TooltipSlice | null) => {
   const el = event.currentTarget as HTMLElement;
-  if (pinned.value && el === pinnedRef.value) return;
+  if (!slice) {
+    hoverContent.value = { title: `${book} ${chapter}`, verses: [] };
+  } else {
+    if (pinned.value && el === pinnedRef.value) return;
+    hoverContent.value = slice;
+  }
   hoverRef.value = el;
-  hoverContent.value = slice;
   hovered.value = true;
 };
 const hideTooltip = () => {
@@ -179,14 +184,6 @@ const getOpacity = (idx: number) => {
 
 <template>
   <el-col class="col-shrink">
-    <!-- {{ total }}
-    <br />
-    {{ slices }}
-    <br /> -->
-    <!-- {{ items[0]!.verses?.reduce((total,v)=>total+v.occurrences,0) }}
-    {{ items[0]!.verses?.reduce((total,v)=>total+v.occurrences,0)!/searchStore.totalCounts[items[0]!.title]! }} -->
-    <!-- <span v-if="items.length">{{ total/searchStore.totalCounts[items[0]!.title]! }}</span> -->
-
     <svg
       :viewBox="`0 0 ${size} ${size}`"
       :height="size"
@@ -239,7 +236,9 @@ const getOpacity = (idx: number) => {
         :cy="radius"
         :r="radius"
         fill="#f3f4f6"
-        filter="url(#inner-glow)" />
+        filter="url(#inner-glow)"
+        @pointerenter="showTooltip($event, null)"
+        @pointerleave="hideTooltip" />
       <template
         v-else
         v-for="(slice, index) in slices"
@@ -295,6 +294,7 @@ const getOpacity = (idx: number) => {
       <template #content>
         <b>{{ hoverContent?.title }}</b>
         <br />
+        <span v-if="hoverContent?.verses.length === 0">No references</span>
         <scripture-ref
           v-for="verse in hoverContent?.verses"
           :key="verse"

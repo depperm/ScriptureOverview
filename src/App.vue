@@ -192,14 +192,6 @@ const showInput = () => {
     InputRef.value!.input!.focus();
   });
 };
-const handleInputConfirm = () => {
-  if (inputValue.value) {
-    //dynamicTags.value.push(inputValue.value)
-    //todo update tags in scriptureStore and save
-  }
-  inputVisible.value = false;
-  inputValue.value = "";
-};
 const loadChapter = (
   book: BomBook | KjvBook,
   chapterIndex: number,
@@ -259,7 +251,7 @@ const activeChapter = computed(
     icon=""
     class="no-back-header">
     <template #content>
-      <h1 class="ml-2">Scripture Overview</h1>{{ searchStore.searching }}
+      <h1 class="ml-2">Scripture Overview</h1>
     </template>
     <template #extra>
       Theme
@@ -295,6 +287,18 @@ const activeChapter = computed(
                   :label="item.label"
                   :value="item.value" />
               </el-select>
+              <el-tooltip placement="bottom">
+                <template #content>
+                  The
+                  <span
+                    style="cursor: pointer; text-decoration: underline"
+                    @click="primaryActiveTab = 'info'">
+                    Info
+                  </span>
+                  tab shows sources referenced
+                </template>
+                <el-icon><InfoFilled /></el-icon>
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="14">
@@ -331,22 +335,24 @@ const activeChapter = computed(
           <el-col
             :span="19"
             v-else>
-            <book-overview
-              v-for="book in bomBooks"
-              scriptureBook="bookOfMormon"
-              :key="book"
-              :book="scriptureStore.scripture[book]!"></book-overview>
-            <book-overview
-              v-for="book in kjvBooks"
-              scripture-book="kingJamesVersion"
-              :key="book"
-              :book="scriptureStore.scripture[book]!"></book-overview>
+            <el-scrollbar height="80vh">
+              <book-overview
+                v-for="book in bomBooks"
+                scriptureBook="bookOfMormon"
+                :key="book"
+                :book="scriptureStore.scripture[book]!"></book-overview>
+              <book-overview
+                v-for="book in kjvBooks"
+                scripture-book="kingJamesVersion"
+                :key="book"
+                :book="scriptureStore.scripture[book]!"></book-overview>
+            </el-scrollbar>
           </el-col>
           <el-col :span="4">
             <br />
             <div
               class="sticky-box"
-              style="height: 500px; overflow-y: auto">
+              style="height: 80vh; overflow-y: auto">
               <el-collapse v-model="settings">
                 <el-collapse-item
                   title="Chart Options"
@@ -409,7 +415,8 @@ const activeChapter = computed(
                   <br />
                   <el-switch v-model="utilStore.caseSensitive" /> Case Sensitive
                   <br />
-                  <el-switch v-model="searchStore.useRegex" /> Use Regex
+                  <el-switch v-model="searchStore.useRegex" /> Use Regex &
+                  partial word search
                   <br />
                   Surrounding Word Context:
                   <el-row>

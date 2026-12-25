@@ -6,7 +6,7 @@ import type { BomBook, KjvBook, ScriptureData } from "@/interfaces.ts";
 
 const searchStore = useSearchStore();
 
-const hidden = ref(false)
+const hidden = ref(false);
 
 interface Props {
   scriptureBook: "bookOfMormon" | "kingJamesVersion";
@@ -36,19 +36,26 @@ const searchResults = computed(() => {
     :gutter="20"
     class="scripture-book">
     <el-col :span="1">
-      <el-icon><Plus v-if="hidden" @click="hidden=!hidden"/><Minus v-if="!hidden" @click="hidden=!hidden" /></el-icon>
+      <el-icon
+        ><Plus
+          v-if="hidden"
+          @click="hidden = !hidden" /><Minus
+          v-if="!hidden"
+          @click="hidden = !hidden"
+      /></el-icon>
     </el-col>
     <el-col :span="6">
       <div>
         {{ book.title }}
       </div>
     </el-col>
-    <el-col :span="15">
+    <el-col :span="17">
       <el-row
         v-if="areSearchTerms && !hidden"
         :gutter="searchStore.graphSpacing">
         <template v-for="(_, idx) in book!.content">
           <pie-chart
+            :book="book.title"
             :chapter="idx + 1"
             :items="searchResultsForChapter(idx + 1)"
             :size="searchStore.graphSize"></pie-chart>

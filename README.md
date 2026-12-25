@@ -91,12 +91,14 @@ npm run build
 - [x] search shows result word (for regex/partial-in parenthesis next to verse)
 - [x] add option for opacity in pie charts, depends on total result count
 - [x] build for just running locally
-- [ ] option to hide individual books (have parent option to hide entire book)
-- [ ] tooltip saying chapter and None for no results
+- [] option to hide
+  - [x] individual books
+  - [ ] parent option to hide entire scriptures (bom/kjv/etc)
+- [x] tooltip saying chapter and None for no results
 - [ ] fix opacity a bit (maybe per book)
-- [ ] option to toggle regex search
-- [ ] context option, +- # words
-- [ ] show total occurences
+- [x] option to toggle regex search
+- [x] context option, +- # words
+- [x] show total occurences
 - [ ] add more
   - [x] bible
   - [ ] D&C
